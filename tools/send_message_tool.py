@@ -208,6 +208,7 @@ def _handle_send(args):
         "weixin": Platform.WEIXIN,
         "email": Platform.EMAIL,
         "sms": Platform.SMS,
+        "apple": Platform.APPLE,
     }
     platform = platform_map.get(platform_name)
     if not platform:
@@ -543,6 +544,8 @@ async def _send_to_platform(platform, pconfig, chat_id, message, thread_id=None,
             result = await _send_bluebubbles(pconfig.extra, chat_id, chunk)
         elif platform == Platform.QQBOT:
             result = await _send_qqbot(pconfig, chat_id, chunk)
+        elif platform == Platform.APPLE:
+            result = await _send_apple(pconfig, chat_id, chunk)
         else:
             result = {"error": f"Direct sending not yet implemented for {platform.value}"}
 
@@ -1459,6 +1462,21 @@ async def _send_qqbot(pconfig, chat_id, message):
                 return _error(f"QQBot send failed: {resp.status_code} {resp.text}")
     except Exception as e:
         return _error(f"QQBot send failed: {e}")
+
+
+async def _send_apple(pconfig, chat_id, message):
+    """Send to an iOS device via the running apple adapter.
+
+    The adapter owns the WebSocket + APNs state, so out-of-process delivery
+    (the path send_message_tool takes when the gateway isn't hosting this
+    platform in-process) returns a clear error rather than silently dropping
+    the message. Inside the gateway process, cron uses the in-memory adapter
+    instance via `tick(adapters=...)` — see `cron/scheduler.py`.
+    """
+    return _error(
+        "apple platform requires the gateway to be running; use cron "
+        "`deliver='apple'` or have iOS open the WebSocket"
+    )
 
 
 # --- Registry ---

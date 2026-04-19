@@ -2714,6 +2714,16 @@ class GatewayRunner:
                 return None
             return QQAdapter(config)
 
+        elif platform == Platform.APPLE:
+            from gateway.platforms.apple import AppleAdapter, check_apple_requirements
+            if not check_apple_requirements():
+                logger.warning(
+                    "Apple: hermes_apple_platform not installed in this venv — "
+                    "install from shinra-companion/plugin/hermes_apple_platform"
+                )
+                return None
+            return AppleAdapter(config)
+
         return None
 
     def _is_user_authorized(self, source: SessionSource) -> bool:
@@ -2756,6 +2766,7 @@ class GatewayRunner:
             Platform.WEIXIN: "WEIXIN_ALLOWED_USERS",
             Platform.BLUEBUBBLES: "BLUEBUBBLES_ALLOWED_USERS",
             Platform.QQBOT: "QQ_ALLOWED_USERS",
+            Platform.APPLE: "APPLE_ALLOWED_DEVICES",
         }
         platform_group_env_map = {
             Platform.QQBOT: "QQ_GROUP_ALLOWED_USERS",
@@ -2777,6 +2788,7 @@ class GatewayRunner:
             Platform.WEIXIN: "WEIXIN_ALLOW_ALL_USERS",
             Platform.BLUEBUBBLES: "BLUEBUBBLES_ALLOW_ALL_USERS",
             Platform.QQBOT: "QQ_ALLOW_ALL_USERS",
+            Platform.APPLE: "APPLE_ALLOW_ALL_DEVICES",
         }
 
         # Per-platform allow-all flag (e.g., DISCORD_ALLOW_ALL_USERS=true)

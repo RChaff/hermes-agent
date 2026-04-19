@@ -384,6 +384,13 @@ PLATFORM_HINTS = {
         "your response. Images are sent as native photos, and other files arrive as downloadable "
         "documents."
     ),
+    "apple": (
+        "You are chatting with your user on their iPhone or iPad via the Shinra companion app. "
+        "Markdown renders. Replies may appear on the lock screen — keep the first line concise "
+        "so it's readable as a preview. The user can tap notifications to approve or deny tool "
+        "calls. You can send media: include MEDIA:/absolute/path/to/file — images (.jpg, .png, "
+        ".heic) render inline in chat and preview in notifications."
+    ),
 }
 
 # ---------------------------------------------------------------------------

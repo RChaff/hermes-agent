@@ -67,6 +67,7 @@ class Platform(Enum):
     WEIXIN = "weixin"
     BLUEBUBBLES = "bluebubbles"
     QQBOT = "qqbot"
+    APPLE = "apple"
 
 
 @dataclass
@@ -321,7 +322,10 @@ class GatewayConfig:
                 config.extra.get("client_secret") or os.getenv("DINGTALK_CLIENT_SECRET")
             ):
                 connected.append(platform)
-        
+            # Apple (Shinra iOS adapter) uses enabled flag only; cert is optional.
+            elif platform == Platform.APPLE:
+                connected.append(platform)
+
         return connected
     
     def get_home_channel(self, platform: Platform) -> Optional[HomeChannel]:
@@ -1248,6 +1252,14 @@ def _apply_env_overrides(config: GatewayConfig) -> None:
                 chat_id=qq_home,
                 name=os.getenv("QQBOT_HOME_CHANNEL_NAME") or os.getenv(qq_home_name_env, "Home"),
             )
+
+    # Apple (Shinra iOS adapter) — configured via ~/.hermes/apple/config.yaml;
+    # only the enable flag comes from env.
+    apple_enabled = os.getenv("APPLE_ADAPTER_ENABLED", "").strip().lower()
+    if apple_enabled in ("1", "true", "yes"):
+        if Platform.APPLE not in config.platforms:
+            config.platforms[Platform.APPLE] = PlatformConfig()
+        config.platforms[Platform.APPLE].enabled = True
 
     # Session settings
     idle_minutes = os.getenv("SESSION_IDLE_MINUTES")
